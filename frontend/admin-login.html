@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#141713">
+    <link rel="icon" href="assests/power-fitness-logo.png" type="image/png">
+    <title>Staff portal — Power Fitness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page">
+    <header class="site-header admin-header">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><img src="assests/power-fitness-logo.png" alt=""></span><span>POWER<span class="brand-light">FITNESS</span><small>STAFF PORTAL</small></span></a>
+        <a class="text-link" href="index.html">← Back to website</a>
+    </header>
+    <main class="admin-main">
+        <section class="admin-login" id="admin-login">
+            <p class="eyebrow"><span class="eyebrow-line"></span> TEAM ACCESS</p>
+            <h1>Welcome<br><span>back.</span></h1>
+            <p class="muted-copy">Sign in with your individual staff account, or use the server access token to set up staff accounts. Staff sessions expire after 30 minutes of inactivity.</p>
+            <form id="token-form">
+                <label for="admin-token">Server admin access token</label>
+                <input id="admin-token" name="token" type="password" autocomplete="current-password" required>
+                <button class="button" type="submit">Sign in with server token <span>↗</span></button>
+                <p class="form-message" id="login-message" role="status"></p>
+            </form>
+            <hr>
+            <form id="staff-login-form">
+                <label for="staff-login-email">Staff email</label>
+                <input id="staff-login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+                <label for="staff-login-password">Password</label>
+                <input id="staff-login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                <button class="button button-outline" type="submit">Sign in as staff <span>↗</span></button>
+                <p class="form-message" id="staff-login-message" role="status"></p>
+            </form>
+        </section>
+        <section class="admin-login staff-password-panel" id="staff-password-change" hidden>
+            <p class="eyebrow"><span class="eyebrow-line"></span> FIRST SIGN-IN / PASSWORD UPDATE</p>
+            <h1>Secure your<br><span>account.</span></h1>
+            <p class="muted-copy">Set a personal password before using the staff portal. Use 12–128 characters.</p>
+            <form id="staff-password-change-form">
+                <label for="staff-new-password">New password</label>
+                <input id="staff-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                <label for="staff-confirm-password">Confirm new password</label>
+                <input id="staff-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                <button class="button" type="submit">Save password <span>↗</span></button>
+                <p class="form-message" id="staff-password-message" role="status"></p>
+            </form>
+        </section>
+        <section class="admin-dashboard" id="admin-dashboard" hidden>
+            <div class="admin-title-row"><div><p class="eyebrow"><span class="eyebrow-line"></span> POWER FITNESS / TEAM</p><h1>Gym <span>overview.</span></h1><p class="muted-copy" id="staff-session-label"></p></div><button class="button button-outline" id="logout-button" type="button">Sign out</button></div>
+            <div class="admin-stats" id="admin-stats"></div>
+            <section class="admin-panel staff-management-panel" id="staff-management-panel" hidden>
+                <div class="admin-panel-heading"><h2>Individual staff accounts</h2></div>
+                <p class="muted-copy">New accounts receive a one-time temporary password and must change it at first sign-in.</p>
+                <form id="staff-create-form" class="staff-create-form">
+                    <label>Full name<input name="name" minlength="2" maxlength="100" required></label>
+                    <label>Email<input name="email" type="email" maxlength="254" required></label>
+                    <label>Role<select name="roleId" id="staff-create-role" required><option value="">Loading roles…</option></select></label>
+                    <button class="button" type="submit">Create staff account</button>
+                </form>
+                <div id="staff-credential-result" class="staff-credential-result" hidden>
+                    <strong>Share this temporary password securely. It is shown only once.</strong>
+                    <code id="staff-temporary-password"></code>
+                    <button class="refresh-button" id="copy-staff-password" type="button">Copy password</button>
+                </div>
+                <p class="form-message" id="staff-management-status" role="status"></p>
+                <div class="admin-table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="staff-accounts-table"></tbody></table></div>
+            </section>
+            <section class="admin-panel staff-role-management-panel" id="staff-role-management-panel" hidden>
+                <div class="admin-panel-heading"><h2>Staff roles &amp; permissions</h2></div>
+                <p class="muted-copy">Create least-privilege roles or adjust the standard Staff role. Administrator access remains unrestricted.</p>
+                <form id="staff-role-form" class="staff-role-form">
+                    <label>Role to edit<select id="staff-role-edit-select"><option value="">Create a new role</option></select></label>
+                    <label>Role name<input name="name" minlength="2" maxlength="60" required></label>
+                    <fieldset><legend>Permissions</legend><div id="staff-role-permissions" class="staff-role-permissions"></div></fieldset>
+                    <button class="button" type="submit">Create role</button>
+                </form>
+                <p class="form-message" id="staff-role-status" role="status"></p>
+            </section>
+            <section class="admin-panel staff-audit-panel" id="staff-audit-panel" hidden>
+                <div class="admin-panel-heading"><h2>Security &amp; staff activity</h2></div>
+                <p class="muted-copy">Recent access and account changes. Passwords and session tokens are never recorded here.</p>
+                <div class="admin-table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Record</th></tr></thead><tbody id="staff-audit-table"></tbody></table></div>
+            </section>
+            <section class="admin-panel admin-operations-panel">
+                <div class="admin-grid admin-operations-grid">
+                    <section>
+                        <div class="admin-panel-heading"><h2>Expiring in 7 days</h2><span class="admin-panel-note">Live membership data</span></div>
+                        <div class="admin-table-wrap"><table><thead><tr><th>Member</th><th>Plan</th><th>Expiry</th><th>Days left</th></tr></thead><tbody id="expiring-members-table"></tbody></table></div>
+                    </section>
+                    <section>
+                        <div class="admin-panel-heading"><h2>Notifications</h2><span class="admin-panel-note">In-dashboard only</span></div>
+                        <div id="admin-notifications" class="notification-list"></div>
+                        <p class="form-message" id="admin-notifications-status" role="status"></p>
+                    </section>
+                </div>
+            </section>
+            <section class="admin-panel member-accounts-panel">
+                <div class="admin-panel-heading"><h2>Member accounts</h2><div class="admin-panel-actions"><button class="refresh-button" id="export-members-button" type="button">Export CSV</button><button class="refresh-button" type="button" data-refresh>Refresh ↻</button></div></div>
+                <p class="muted-copy">New accounts remain pending until you verify the member and save a plan and membership dates.</p>
+                <div class="member-account-filters">
+                    <label for="member-account-search">Search members<input id="member-account-search" type="search" placeholder="Name, email, phone or plan"></label>
+                    <label for="member-account-filter">Account status<select id="member-account-filter"><option value="all">All accounts</option><option value="pending">Pending verification</option><option value="active">Active</option></select></label>
+                    <label for="membership-status-filter">Membership status<select id="membership-status-filter"><option value="all">All memberships</option><option value="not_assigned">Not assigned</option><option value="upcoming">Upcoming</option><option value="active">Active</option><option value="expired">Expired</option><option value="paused">Paused</option><option value="cancelled">Cancelled</option></select></label>
+                </div>
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead><tr><th>Member</th><th>Account</th><th>Membership</th><th>Dates</th><th>Manage</th></tr></thead>
+                        <tbody id="member-accounts-table"></tbody>
+                    </table>
+                </div>
+                <p class="form-message" id="member-accounts-status" role="status"></p>
+            </section>
+            <section class="admin-panel attendance-panel">
+                <div class="admin-panel-heading"><h2>Member attendance</h2><button class="refresh-button" type="button" data-refresh>Refresh ↻</button></div>
+                <p class="muted-copy">Record one check-in per active member per day. Future-dated attendance is not allowed.</p>
+                <form id="attendance-form" class="attendance-form">
+                    <label>Active member<select name="memberAccountId" id="attendance-member" required></select></label>
+                    <label>Attendance date<input name="attendanceDate" id="attendance-date" type="date" required></label>
+                    <button class="button" type="submit">Record check-in</button>
+                </form>
+                <p class="form-message" id="attendance-status" role="status"></p>
+                <div class="admin-table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Recorded by</th><th>Check-in time</th></tr></thead><tbody id="attendance-table"></tbody></table></div>
+            </section>
+            <section class="admin-panel member-details-panel" id="member-details-panel" hidden>
+                <div class="admin-panel-heading">
+                    <div><p class="member-card-index">MEMBER RECORD</p><h2 id="member-details-name">Member details</h2></div>
+                    <div class="admin-panel-actions">
+                        <button class="refresh-button" id="reset-member-password" type="button">Issue temporary password</button>
+                        <button class="refresh-button" id="close-member-details" type="button">Close ×</button>
+                    </div>
+                </div>
+                <p class="muted-copy" id="member-details-contact"></p>
+                <div id="member-credential-result" class="staff-credential-result" hidden>
+                    <strong>Share this temporary password securely. The member must replace it at sign-in.</strong>
+                    <code id="member-temporary-password"></code>
+                    <button class="refresh-button" id="copy-member-password" type="button">Copy password</button>
+                </div>
+                <p class="form-message" id="member-password-reset-status" role="status"></p>
+                <div class="member-operations-grid">
+                    <form id="member-payment-form" class="member-operation-form">
+                        <h3>Record manual payment</h3>
+                        <label>Amount (₹)<input name="amount" type="number" min="1" max="1000000" step="1" required></label>
+                        <label>Payment date<input name="paymentDate" type="date" required></label>
+                        <label>Method<select name="paymentMethod" required><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option></select></label>
+                        <label>Status<select name="paymentStatus" required><option value="paid">Paid</option><option value="pending">Pending</option><option value="refunded">Refunded</option></select></label>
+                        <label>Reference (optional)<input name="reference" maxlength="120"></label>
+                        <button class="button" type="submit">Save payment record</button>
+                        <p class="muted-copy">This records an offline payment; it does not process a charge.</p>
+                        <p class="form-message" id="member-payment-status" role="status"></p>
+                    </form>
+                    <form id="member-assignment-form" class="member-operation-form">
+                        <h3>Trainer &amp; workout plan</h3>
+                        <label>Assigned trainer<select name="trainerId" id="assignment-trainer"><option value="">Not assigned</option></select></label>
+                        <label>Workout plan<textarea name="workoutPlan" rows="8" maxlength="3000" placeholder="Add the plan provided by the gym trainer."></textarea></label>
+                        <button class="button" type="submit">Save training details</button>
+                        <p class="form-message" id="member-assignment-status" role="status"></p>
+                    </form>
+                    <form id="member-progress-form" class="member-operation-form">
+                        <h3>Record fitness progress</h3>
+                        <label>Weight (kg)<input name="weightKg" type="number" min="20" max="400" step="0.1"></label>
+                        <label>Body fat (%)<input name="bodyFatPercent" type="number" min="1" max="70" step="0.1"></label>
+                        <label>Notes (visible to member)<textarea name="notes" rows="3" maxlength="500"></textarea></label>
+                        <button class="button" type="submit">Save progress</button>
+                        <p class="form-message" id="member-progress-status" role="status"></p>
+                    </form>
+                </div>
+                <div class="member-records-grid">
+                    <section><h3>Membership history</h3><div id="admin-membership-history" class="record-list"></div></section>
+                    <section><h3>Payment history</h3><div id="admin-payment-history" class="payment-list"></div></section>
+                    <section><h3>Fitness progress</h3><div id="admin-progress-history" class="record-list"></div></section>
+                    <section><h3>Member notifications</h3><div id="admin-member-notifications" class="notification-list"></div></section>
+                </div>
+            </section>
+            <div class="admin-grid">
+                <section class="admin-panel"><div class="admin-panel-heading"><h2>Membership enquiries</h2><button class="refresh-button" type="button" data-refresh>Refresh ↻</button></div><div class="admin-table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Interest</th><th>Received</th></tr></thead><tbody id="members-table"></tbody></table></div></section>
+                <section class="admin-panel"><div class="admin-panel-heading"><h2>Messages</h2><button class="refresh-button" type="button" data-refresh>Refresh ↻</button></div><div class="admin-table-wrap"><table><thead><tr><th>Name &amp; email</th><th>Message</th><th>Received</th></tr></thead><tbody id="inquiries-table"></tbody></table></div></section>
+                <section class="admin-panel trainer-admin-panel"><div class="admin-panel-heading"><h2>Coaching team</h2></div><form class="trainer-form" id="trainer-form"><label>Name<input name="name" required maxlength="100"></label><label>Specialty<input name="specialty" required maxlength="100" placeholder="e.g. Strength & conditioning"></label><label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Optional"></label><label>Short bio<textarea name="bio" rows="2" maxlength="400"></textarea></label><label>Local photo path<input name="photo" maxlength="255" placeholder="assests/trainer-name.webp"></label><p class="muted-copy">Place the image in frontend\assests and enter its relative path.</p><button class="button" type="submit">Add coach <span>↗</span></button><p class="form-message" id="trainer-message" role="status"></p></form><div class="trainer-admin-list" id="trainers-list"></div></section>
+            </div>
+            <p class="form-message admin-status" id="dashboard-status" role="status"></p>
+        </section>
+    </main>
+    <script src="js/admin.js" defer></script>
+</body>
+</html>
